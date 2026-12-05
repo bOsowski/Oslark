@@ -43,12 +43,12 @@ class World
 
   fun update(deltaTime: Float) {
     sortWorld()
+    if((player.getComponent("CreatureComponent") as CreatureComponent).currentHealth <= 0){
+      return
+    }
     gameObjects.forEach { gameObject ->
       gameObject.getComponents().forEach {
         try{
-          if((player.getComponent("CreatureComponent") as CreatureComponent).currentHealth <= 0){
-            return
-          }
           if(it.active) it.update(deltaTime)
         }
         catch (e: Exception){

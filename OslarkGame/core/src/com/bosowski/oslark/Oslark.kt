@@ -4,6 +4,8 @@ import com.badlogic.gdx.Application
 import com.badlogic.gdx.Game
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.assets.AssetManager
+import com.bosowski.oslark.playerDomains.Settings
+import com.bosowski.oslark.screens.CharacterSelectionScreen
 import com.bosowski.oslark.screens.LoginScreen
 
 
@@ -16,7 +18,7 @@ class Oslark : Game() {
     // Load assets
     Assets.init(AssetManager())
 
-    setScreen(LoginScreen(this))
+    setScreen(if (Settings.skipLogin) CharacterSelectionScreen(this) else LoginScreen(this))
 
 
 
