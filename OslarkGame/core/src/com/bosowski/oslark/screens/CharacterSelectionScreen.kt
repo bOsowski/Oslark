@@ -79,7 +79,7 @@ class CharacterSelectionScreen(game: Game) : AbstractGameScreen(game) {
       if((i+1) % 2 == 0){
         charactersTable.row()
       }
-      val characterImage = Image(Assets.stateAnimations[playerData.getString("characterClass").toLowerCase()+playerData.getString("gender").toLowerCase()]!![State.IDLE]!!.getKeyFrame(0f))
+      val characterImage = Image(Assets.stateAnimations[playerData.getString("characterClass").lowercase()+playerData.getString("gender").lowercase()]!![State.IDLE]!!.getKeyFrame(0f))
       characterTable.add(characterImage).padRight(20f)
 
       val characterInfoGroup = Table()
@@ -93,8 +93,8 @@ class CharacterSelectionScreen(game: Game) : AbstractGameScreen(game) {
       characterInfoGroup.addListener(object : ClickListener() {
         override fun touchDown(event: InputEvent?, x: Float, y: Float, point: Int, button: Int): Boolean {
           println("Picked " + playerData.getString("name"))
-          val kClass = Class.forName("com.bosowski.oslark.gameObjects.prefabs.playerClasses.${playerData.getString("characterClass").toLowerCase().capitalize()}").kotlin
-          player = kClass.constructors.first().call(playerData.getString("gender").toLowerCase()) as GameObject
+          val kClass = Class.forName("com.bosowski.oslark.gameObjects.prefabs.playerClasses.${playerData.getString("characterClass").lowercase().capitalize()}").kotlin
+          player = kClass.constructors.first().call(playerData.getString("gender").lowercase()) as GameObject
           World.instance!!.playerName = playerData.getString("name")
 
           //set up available seeds.

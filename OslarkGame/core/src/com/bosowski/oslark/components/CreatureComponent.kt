@@ -12,12 +12,12 @@ import com.bosowski.oslark.utils.Util
 
 class CreatureComponent : AbstractComponent {
 
-  var maxEnergy: Float
+  var maxEnergy: Float = 0f
     set(value) {
       field = value
       currentEnergy = field
     }
-  var currentEnergy: Float
+  var currentEnergy: Float = 0f
     set(value) {
       field = when {
         value < 0 -> 0f
@@ -29,13 +29,13 @@ class CreatureComponent : AbstractComponent {
       updateHUDComponent()
     }
 
-  var maxHealth: Float
+  var maxHealth: Float = 0f
     set(value) {
       field = value
       currentHealth = field
     }
 
-  var currentHealth: Float
+  var currentHealth: Float = 0f
     set(value) {
       field = when {
         value < 0 -> {
@@ -78,20 +78,23 @@ class CreatureComponent : AbstractComponent {
       }
     }
 
-  var damage: Pair<Float, Float>
-  var attack: ActionInterface?
+  var damage: Pair<Float, Float> = Pair(0f, 0f)
+  var attack: ActionInterface? = null
   var additionalBehaviours: ArrayList<ActionInterface> = ArrayList()
   var canAttack = true
-  var actionSpeed: Float
+  var actionSpeed: Float = 1f
 
 
-  val damagePerLevel: Pair<Float, Float>
-  val healthPerLevel: Float
-  val energyPerLevel: Float
+  var damagePerLevel: Pair<Float, Float> = Pair(0f, 0f)
+    private set
+  var healthPerLevel: Float = 0f
+    private set
+  var energyPerLevel: Float = 0f
+    private set
   var onDeathAction: ActionInterface? = null
 
-  var healthRegenPerAction: Float
-  var energyRegenPerAction: Float
+  var healthRegenPerAction: Float = 0f
+  var energyRegenPerAction: Float = 0f
 
   // min/max damage
   constructor(maxHealth: Float,

@@ -37,10 +37,6 @@ object Assets
     assetManager.load(Constants.TEXTURE_ATLAS, TextureAtlas::class.java)
     assetManager.finishLoading()
 
-    for (name in assetManager.assetNames) {
-      //Gdx.app.debug(TAG, "asset '$name' loaded.")
-    }
-
     //create atlas for game sprites
     val atlas = assetManager.get<TextureAtlas>(Constants.TEXTURE_ATLAS)
 

@@ -62,7 +62,6 @@ class GameScreen(game: Game, player: GameObject, seed: Long) : AbstractGameScree
 
     override fun hide() {
         gameRenderer.dispose()
-        Gdx.input.isCatchBackKey = false
     }
 
     override fun pause() {

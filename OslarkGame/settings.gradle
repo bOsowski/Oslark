@@ -1,3 +1,7 @@
-include 'desktop', 'android', 'ios', 'html', 'core'
-//include ':OslarkDomains'
-//project(':OslarkDomains').projectDir = new File("../OslarkDomains/")
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'OslarkGame'
+
+include 'core', 'desktop'

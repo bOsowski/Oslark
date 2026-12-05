@@ -12,9 +12,6 @@ import com.bosowski.oslark.enums.State
 import com.bosowski.oslark.generation.Dungeon
 import com.bosowski.oslark.managers.GameRenderer
 import com.bosowski.oslark.managers.NetworkManager
-import com.sun.org.apache.xpath.internal.operations.Bool
-import java.lang.Thread.sleep
-import java.util.concurrent.ThreadLocalRandom
 
 
 class InputComponent(private val speed: Float, var creatureComponent: CreatureComponent, var collider: ColliderComponent): AbstractComponent(){
