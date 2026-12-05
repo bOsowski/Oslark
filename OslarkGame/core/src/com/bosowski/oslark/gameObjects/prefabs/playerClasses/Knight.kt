@@ -1,7 +1,6 @@
 package com.bosowski.oslark.gameObjects.prefabs.playerClasses
 
 import box2dLight.PointLight
-import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.physics.box2d.BodyDef
 import com.badlogic.gdx.physics.box2d.PolygonShape
@@ -9,8 +8,7 @@ import com.bosowski.oslark.Assets
 import com.bosowski.oslark.World
 import com.bosowski.oslark.components.*
 import com.bosowski.oslark.gameObjects.GameObject
-import com.bosowski.oslark.gameObjects.prefabs.monsters.Monster
-import com.bosowski.oslark.gameObjects.prefabs.utility.ActionableText
+import com.bosowski.oslark.gameObjects.prefabs.utility.SwordSlash
 
 class Knight(gender: String): GameObject(name = "player", bodyType = BodyDef.BodyType.DynamicBody) {
 
@@ -36,22 +34,8 @@ class Knight(gender: String): GameObject(name = "player", bodyType = BodyDef.Bod
       actionSpeed = 1f
     )
     creatureComponent.attack = ActionInterface {
-      if(creatureComponent.canAttack){
-        for(monster in World.instance!!.gameObjects){
-          if(monster is Monster){
-            if(Vector2.dst(World.instance!!.player.transform.position.x, World.instance!!.player.transform.position.y, monster.transform.position.x, monster.transform.position.y) < 1.0f && creatureComponent.canAttack){
-              val damage = creatureComponent.getDamage()
-              ActionableText(monster.transform.position, "%.2f".format(damage), Color.GREEN).instantiate()
-              if(monster.creatureComponent.currentHealth - damage <= 0f){
-                creatureComponent.currentExperience += monster.speed.toInt() + monster.creatureComponent.maxHealth.toInt()
-              }
-              monster.creatureComponent.currentHealth -= damage
-              creatureComponent.canAttack = false
-              break
-            }
-          }
-        }
-      }
+      SwordSlash(transform.position, creatureComponent.facing)
+      creatureComponent.attackNearbyMonsters()
     }
     addComponent(creatureComponent)
 

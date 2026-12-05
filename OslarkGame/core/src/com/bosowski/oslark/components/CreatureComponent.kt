@@ -1,13 +1,19 @@
 package com.bosowski.oslark.components
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.Pixmap
+import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Matrix4
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.physics.box2d.BodyDef
 import com.bosowski.oslark.Assets
 import com.bosowski.oslark.World
 import com.bosowski.oslark.gameObjects.GameObject
 import com.bosowski.oslark.gameObjects.prefabs.monsters.Monster
 import com.bosowski.oslark.gameObjects.prefabs.utility.ActionableText
+import com.bosowski.oslark.managers.GameRenderer
 import com.bosowski.oslark.utils.Util
 
 class CreatureComponent : AbstractComponent {
@@ -50,6 +56,8 @@ class CreatureComponent : AbstractComponent {
     }
 
   var timer:Float = 0f
+  var hurtTimer = 0f
+  private var wasHurt = false
 
   var level: Int = 1
   set(value) {
@@ -79,6 +87,7 @@ class CreatureComponent : AbstractComponent {
     }
 
   var damage: Pair<Float, Float> = Pair(0f, 0f)
+  var facing: Vector2 = Vector2(1f, 0f)
   var attack: ActionInterface? = null
   var additionalBehaviours: ArrayList<ActionInterface> = ArrayList()
   var canAttack = true
@@ -131,6 +140,14 @@ class CreatureComponent : AbstractComponent {
   override fun update(deltaTime: Float) {
     //perform an attack each second if the owner is a monster.
     timer += deltaTime
+
+    if(hurtTimer > 0f){
+      hurtTimer -= deltaTime
+      owner?.getTextureComponent()?.color = HURT_COLOR
+    } else if(wasHurt){
+      owner?.getTextureComponent()?.color = Color.WHITE
+      wasHurt = false
+    }
     if(timer >= actionSpeed){
       canAttack = true
 
@@ -151,6 +168,21 @@ class CreatureComponent : AbstractComponent {
   }
 
   override fun render(batch: SpriteBatch) {
+    val gameObject = owner ?: return
+    if(gameObject !is Monster || currentHealth <= 0f) return
+
+    val fraction = (currentHealth / maxHealth).coerceIn(0f, 1f)
+    val width = 0.5f
+    val x = gameObject.transform.position.x - width / 2f
+    val y = gameObject.transform.position.y + 1.05f
+
+    val previousProjection = Matrix4(batch.projectionMatrix)
+    batch.projectionMatrix = GameRenderer.camera.combined
+    batch.draw(WHITE_PIXEL, x, y, width, 0.05f)
+    batch.color = if(fraction > 0.5f) Color.GREEN else if(fraction > 0.25f) Color.YELLOW else Color.RED
+    batch.draw(WHITE_PIXEL, x, y, width * fraction, 0.05f)
+    batch.color = Color.WHITE
+    batch.projectionMatrix = previousProjection
   }
 
   override fun destroy() {
@@ -179,10 +211,89 @@ class CreatureComponent : AbstractComponent {
     return Util.randomFloat(World.instance!!.random, damage.first, damage.second)
   }
 
+  fun attackNearbyMonsters(){
+    if(!canAttack) return
+
+    var hitSomething = false
+    for(monster in World.instance!!.gameObjects){
+      if(monster !is Monster) continue
+
+      val toMonster = Vector2(monster.transform.position).sub(owner!!.transform.position)
+      val distance = toMonster.len()
+      //monsters right on top of the owner get hit regardless of facing.
+      if(distance < ATTACK_RANGE && (distance < POINT_BLANK_RANGE || toMonster.dot(facing) > 0f)){
+        val damage = getDamage()
+        ActionableText(monster.transform.position, "%.2f".format(damage), Color.GREEN).instantiate()
+        if(monster.creatureComponent.currentHealth - damage <= 0f){
+          currentExperience += monster.speed.toInt() + monster.creatureComponent.maxHealth.toInt()
+        }
+        monster.creatureComponent.takeDamage(damage, owner!!.transform.position)
+        hitSomething = true
+      }
+    }
+
+    if(hitSomething){
+      canAttack = false
+      lungeTowards(Vector2(owner!!.transform.position).add(facing))
+    }
+  }
+
+  fun takeDamage(amount: Float, attackerPosition: Vector2? = null){
+    hurtTimer = HURT_DURATION
+    wasHurt = true
+
+    if(attackerPosition != null){
+      val knockback = Vector2(owner!!.transform.position).sub(attackerPosition)
+      if(knockback.len2() > 0.0001f){
+        shiftBody(knockback.nor().scl(KNOCKBACK_DISTANCE))
+      }
+    }
+
+    if(owner!!.name == "player"){
+      GameRenderer.startShake()
+    }
+
+    currentHealth -= amount
+  }
+
+  fun lungeTowards(target: Vector2){
+    val direction = Vector2(target).sub(owner!!.transform.position)
+    if(direction.len2() > 0.0001f){
+      shiftBody(direction.nor().scl(LUNGE_DISTANCE))
+    }
+  }
+
+  private fun shiftBody(offset: Vector2){
+    val body = owner!!.transform.body ?: return
+    body.setTransform(Vector2(body.position).add(offset), body.angle)
+  }
+
   fun updateHUDComponent(){
     if(owner != null && owner!!.getComponent("HUDComponent") != null){
       val hudComponent = owner!!.getComponent("HUDComponent") as HUDComponent
       hudComponent.updateHud()
     }
   }
+
+  companion object {
+    private const val ATTACK_RANGE = 1.0f
+    private const val POINT_BLANK_RANGE = 0.4f
+    private const val HURT_DURATION = 0.2f
+    private const val KNOCKBACK_DISTANCE = 0.2f
+    private const val LUNGE_DISTANCE = 0.15f
+    private val HURT_COLOR = Color(1f, 0.25f, 0.25f, 1f)
+
+    private val WHITE_PIXEL: TextureRegion = run {
+      val pixmap = Pixmap(1, 1, Pixmap.Format.RGBA8888)
+      pixmap.setColor(Color.WHITE)
+      pixmap.drawPixel(0, 0)
+      val region = TextureRegion(Texture(pixmap))
+      pixmap.dispose()
+      region
+    }
+  }
+}
+
+private fun GameObject.getTextureComponent(): TextureComponent? {
+  return getComponents().firstOrNull { it is TextureComponent } as? TextureComponent
 }

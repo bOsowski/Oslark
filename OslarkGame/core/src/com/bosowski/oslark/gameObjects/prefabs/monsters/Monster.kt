@@ -51,7 +51,9 @@ abstract class Monster(position: Vector2, name: String, speed: Float, density: F
                 ActionableText(World.instance!!.player.transform.position, "%.2f".format(damage), Color.RED).instantiate()
 
                 val playerCreatureComponent = World.instance!!.player.getComponent("CreatureComponent") as CreatureComponent
-                playerCreatureComponent.currentHealth -= damage
+                playerCreatureComponent.takeDamage(damage, transform.position)
+
+                creatureComponent.lungeTowards(World.instance!!.player.transform.position)
 
 
             }

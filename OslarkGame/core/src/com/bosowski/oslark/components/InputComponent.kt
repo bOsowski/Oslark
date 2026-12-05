@@ -29,6 +29,13 @@ class InputComponent(private val speed: Float, var creatureComponent: CreatureCo
       creatureComponent.attack?.perform(deltaTime)
     }
 
+    val facingDirection = Vector2.Zero
+    if(Gdx.input.isKeyPressed(Input.Keys.UP)) facingDirection.y += 1
+    if(Gdx.input.isKeyPressed(Input.Keys.DOWN)) facingDirection.y -= 1
+    if(Gdx.input.isKeyPressed(Input.Keys.RIGHT)) facingDirection.x += 1
+    if(Gdx.input.isKeyPressed(Input.Keys.LEFT)) facingDirection.x -= 1
+    if(facingDirection.len2() > 0f) creatureComponent.facing = facingDirection.nor()
+
     owner!!.transform.body?.linearVelocity = Vector2()
     //move owner!! UP
     if(Gdx.input.isKeyPressed(Input.Keys.UP)) collider.move(Direction.UP.value, speed)
