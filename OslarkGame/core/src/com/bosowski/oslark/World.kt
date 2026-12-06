@@ -30,6 +30,11 @@ class World
   var playerName: String? = null
 
   val rays: HashMap<GameObject, Pair<Vector2?, Vector2?>> = HashMap()
+  private var hitStopTime = 0f
+
+  fun startHitStop(duration: Float = HIT_STOP_DURATION){
+    hitStopTime = maxOf(hitStopTime, duration)
+  }
   val physicsWorld:com.badlogic.gdx.physics.box2d.World = com.badlogic.gdx.physics.box2d.World(Vector2(), false)
   val rayHandler = RayHandler(physicsWorld)
 
@@ -42,6 +47,11 @@ class World
   }
 
   fun update(deltaTime: Float) {
+    var delta = deltaTime
+    if(hitStopTime > 0f){
+      hitStopTime -= deltaTime
+      delta *= HIT_STOP_SCALE
+    }
     sortWorld()
     if((player.getComponent("CreatureComponent") as CreatureComponent).currentHealth <= 0){
       return
@@ -49,7 +59,7 @@ class World
     gameObjects.forEach { gameObject ->
       gameObject.getComponents().forEach {
         try{
-          if(it.active) it.update(deltaTime)
+          if(it.active) it.update(delta)
         }
         catch (e: Exception){
           println("Object failed to update. This is expected in case the object was destroyed.")
@@ -57,7 +67,7 @@ class World
       }
     }
 
-    physicsWorld.step(deltaTime, 3, 1)
+    physicsWorld.step(delta, 3, 1)
 
     gameObjects.addAll(objectsToInstantiate)
     objectsToInstantiate.clear()
@@ -110,6 +120,8 @@ class World
 
   companion object {
     var instance: World? = null
+    private const val HIT_STOP_DURATION = 0.06f
+    private const val HIT_STOP_SCALE = 0.05f
   }
 }
 

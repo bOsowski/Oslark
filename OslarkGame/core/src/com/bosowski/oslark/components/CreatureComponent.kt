@@ -233,9 +233,11 @@ class CreatureComponent : AbstractComponent {
     }
 
     if(hitSomething){
-      canAttack = false
       lungeTowards(Vector2(owner!!.transform.position).add(facing))
+      World.instance!!.startHitStop()
     }
+    //the swing is spent even if it connects with nothing.
+    canAttack = false
   }
 
   fun takeDamage(amount: Float, attackerPosition: Vector2? = null){
@@ -251,6 +253,7 @@ class CreatureComponent : AbstractComponent {
 
     if(owner!!.name == "player"){
       GameRenderer.startShake()
+      World.instance!!.startHitStop()
     }
 
     currentHealth -= amount

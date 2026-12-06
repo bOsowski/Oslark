@@ -1,9 +1,26 @@
 plugins {
     id 'org.jetbrains.kotlin.jvm'
+    id 'application'
+}
+
+application {
+    mainClass = 'com.bosowski.oslark.desktop.DesktopLauncher'
+}
+
+//libGDX resolves internal files from the working directory, which holds the assets.
+run {
+    workingDir = file('../android/assets')
 }
 
 kotlin {
     jvmToolchain(21)
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src']
+        kotlin.srcDirs = ['src']
+    }
 }
 
 dependencies {

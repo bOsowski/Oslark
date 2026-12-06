@@ -34,8 +34,10 @@ class Knight(gender: String): GameObject(name = "player", bodyType = BodyDef.Bod
       actionSpeed = 1f
     )
     creatureComponent.attack = ActionInterface {
-      SwordSlash(transform.position, creatureComponent.facing)
-      creatureComponent.attackNearbyMonsters()
+      if(creatureComponent.canAttack){
+        SwordSlash(transform.position, creatureComponent.facing)
+        creatureComponent.attackNearbyMonsters()
+      }
     }
     addComponent(creatureComponent)
 
