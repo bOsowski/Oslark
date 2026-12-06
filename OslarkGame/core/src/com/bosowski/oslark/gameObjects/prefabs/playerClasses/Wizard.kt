@@ -8,6 +8,7 @@ import com.bosowski.oslark.Assets
 import com.bosowski.oslark.World
 import com.bosowski.oslark.components.*
 import com.bosowski.oslark.gameObjects.GameObject
+import com.bosowski.oslark.gameObjects.prefabs.utility.MagicMissile
 
 class Wizard(gender: String): GameObject(name = "player", bodyType = BodyDef.BodyType.DynamicBody) {
 
@@ -32,7 +33,10 @@ class Wizard(gender: String): GameObject(name = "player", bodyType = BodyDef.Bod
       actionSpeed = 1.5f
     )
     creatureComponent.attack = ActionInterface {
-      creatureComponent.attackNearbyMonsters()
+      if(creatureComponent.canAttack){
+        MagicMissile(transform.position, creatureComponent.facing, creatureComponent)
+        creatureComponent.canAttack = false
+      }
     }
     addComponent(creatureComponent)
 

@@ -10,7 +10,7 @@ import com.bosowski.oslark.components.TextureComponent
 import com.bosowski.oslark.gameObjects.GameObject
 import kotlin.math.atan2
 
-class SwordSlash(position: Vector2, direction: Vector2): GameObject(
+class WeaponSwing(position: Vector2, direction: Vector2, weaponName: String = "weaponAnimeSword"): GameObject(
     position = Vector2(
         position.x + direction.x * FORWARD_OFFSET,
         position.y + direction.y * FORWARD_OFFSET + PIVOT_HEIGHT
@@ -20,7 +20,7 @@ class SwordSlash(position: Vector2, direction: Vector2): GameObject(
 ) {
 
   init {
-    val textureComponent = TextureComponent(Assets.textures["weaponAnimeSword"]!!)
+    val textureComponent = TextureComponent(Assets.textures[weaponName]!!)
     textureComponent.scale = Vector2(if (direction.x < 0f) -SLASH_SCALE else SLASH_SCALE, SLASH_SCALE)
     addComponent(textureComponent)
 

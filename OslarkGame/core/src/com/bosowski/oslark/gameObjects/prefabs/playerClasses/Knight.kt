@@ -8,7 +8,7 @@ import com.bosowski.oslark.Assets
 import com.bosowski.oslark.World
 import com.bosowski.oslark.components.*
 import com.bosowski.oslark.gameObjects.GameObject
-import com.bosowski.oslark.gameObjects.prefabs.utility.SwordSlash
+import com.bosowski.oslark.gameObjects.prefabs.utility.WeaponSwing
 
 class Knight(gender: String): GameObject(name = "player", bodyType = BodyDef.BodyType.DynamicBody) {
 
@@ -35,7 +35,7 @@ class Knight(gender: String): GameObject(name = "player", bodyType = BodyDef.Bod
     )
     creatureComponent.attack = ActionInterface {
       if(creatureComponent.canAttack){
-        SwordSlash(transform.position, creatureComponent.facing)
+        WeaponSwing(transform.position, creatureComponent.facing)
         creatureComponent.attackNearbyMonsters()
       }
     }
