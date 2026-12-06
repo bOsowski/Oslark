@@ -13,8 +13,9 @@ import com.bosowski.oslark.screens.CharacterSelectionScreen
 //file-based debug console: commands are written to oslark_cmd.txt (consumed and cleared
 //each poll) and results are appended to oslark_out.txt.
 object DebugConsole {
-  private val cmdFile = Gdx.files.external("oslark_cmd.txt")
-  private val outFile = Gdx.files.external("oslark_out.txt")
+  //lazy: the desktop launcher touches this object before Gdx is initialized.
+  private val cmdFile by lazy { Gdx.files.external("oslark_cmd.txt") }
+  private val outFile by lazy { Gdx.files.external("oslark_out.txt") }
 
   val moveDirection = Vector2()
   var moveTimer = 0f
@@ -58,6 +59,16 @@ object DebugConsole {
     moveTimer = 0f
   }
 
+  fun takeScreenshot(): String {
+    return try {
+      captureScreenshot()
+      "ok (framebuffer)"
+    } catch (e: Exception){
+      //a failing screenshot must never take the game loop down with it.
+      "screenshot failed: ${e.message}"
+    }
+  }
+
   fun captureScreenshot(){
     val pixmap = ScreenUtils.getFrameBufferPixmap(0, 0, Gdx.graphics.backBufferWidth, Gdx.graphics.backBufferHeight)
     //framebuffer reads are bottom-up in OpenGL, flip so the PNG is right side up.
@@ -75,10 +86,7 @@ object DebugConsole {
   private fun execute(command: String): String {
     val parts = command.split(" ")
     return when(parts[0]){
-      "screenshot" -> {
-        captureScreenshot()
-        "ok"
-      }
+      "screenshot" -> takeScreenshot()
       "move" -> {
         val direction = when(parts.getOrNull(1)){
           "up" -> Vector2(0f, 1f)

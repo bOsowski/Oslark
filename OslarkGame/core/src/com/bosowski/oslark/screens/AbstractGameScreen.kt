@@ -36,7 +36,7 @@ abstract class AbstractGameScreen(protected var game: Game) : Screen {
   protected fun handleDebugInput(deltaTime: Float) {
     DebugConsole.poll(deltaTime)
     if(Gdx.input.isKeyJustPressed(Input.Keys.F12)){
-      DebugConsole.captureScreenshot()
+      DebugConsole.takeScreenshot()
     }
   }
 
