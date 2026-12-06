@@ -25,6 +25,7 @@ class LoginScreen(game: Game) : AbstractGameScreen(game) {
 
     stage.act(deltaTime)
     stage.draw()
+    handleDebugInput(deltaTime)
   }
 
   override fun show() {

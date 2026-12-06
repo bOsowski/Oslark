@@ -84,7 +84,8 @@ class World
       //only render objects that are on screen.
       if(Vector2.dst(gameObject.transform.position.x, gameObject.transform.position.y, GameRenderer.camera.position.x, GameRenderer.camera.position.y) <= GameRenderer.camera.viewportWidth + GameRenderer.camera.viewportHeight ){
         gameObject.getComponents().forEach {
-          if(it is TextureComponent && it.active) it.render(batch)
+          //health bars are rendered in the sprite pass so the lighting pass dims them along with the sprites.
+          if((it is TextureComponent || it is CreatureComponent) && it.active) it.render(batch)
         }
       }
     }
@@ -107,7 +108,7 @@ class World
       //only render objects that are on screen.
       if(Vector2.dst(gameObject.transform.position.x, gameObject.transform.position.y, GameRenderer.camera.position.x, GameRenderer.camera.position.y) <= GameRenderer.camera.viewportWidth + GameRenderer.camera.viewportHeight ){
         gameObject.getComponents().forEach {
-          if(it !is TextureComponent && it.active) it.render(batch)
+          if(it !is TextureComponent && it !is CreatureComponent && it.active) it.render(batch)
         }
       }
     }

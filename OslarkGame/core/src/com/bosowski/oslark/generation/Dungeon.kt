@@ -27,6 +27,7 @@ class Dungeon(private val bounds: Rectangle, private val minRoomSize: Int, priva
   private val random: Random = World.instance!!.random
   var gameScreen: GameScreen? = null
 
+  private lateinit var playerSpawnPosition: Vector2
   val spawnedMonsters = ArrayList<Monster>()
   var killedMonsters = 0
     set(value) {
@@ -71,19 +72,25 @@ class Dungeon(private val bounds: Rectangle, private val minRoomSize: Int, priva
 
     createWallsAndInstantiate()
 
+    //the player spawn is picked before spawning monsters so they can be kept away from it.
+    playerSpawnPosition = dungeonCells.keys.first()
+    dungeonCells.keys.forEach {
+      if(playerSpawnPosition.x > it.x){
+        playerSpawnPosition = it
+      }
+    }
+
     while(spawnedMonsters.isEmpty()){
       spawnMonsters()
     }
 
-    var playerStartingPos = dungeonCells.keys.first()
-    dungeonCells.keys.forEach {
-      if(playerStartingPos.x > it.x){
-        playerStartingPos = it
-      }
-    }
-
-    World.instance!!.player.transform.body!!.setTransform(Vector2(playerStartingPos.x, playerStartingPos.y + 0.25f), 0f)
+    World.instance!!.player.transform.body!!.setTransform(Vector2(playerSpawnPosition.x, playerSpawnPosition.y + 0.25f), 0f)
     return true
+  }
+
+  companion object {
+    //monsters must not spawn right on top of the player.
+    private const val MIN_SPAWN_DISTANCE = 3f
   }
 
   fun spawnMonsters(){
@@ -105,6 +112,7 @@ class Dungeon(private val bounds: Rectangle, private val minRoomSize: Int, priva
 
     //spawn monsters in maze. Make sure the monster is 1x1.
     maze!!.cells.values.forEach { it ->
+      if(Vector2.dst(it.cell.transform.position.x, it.cell.transform.position.y, playerSpawnPosition.x, playerSpawnPosition.y) < MIN_SPAWN_DISTANCE) return@forEach
       val rand = Util.randomInt(random, 0, totalSpawnRate)
       val cellDifficulty = Util.map(it.cell.transform.position.x, lowestX, highestX, 0f, highestMonsterLevel.toFloat())
       var canSpawnMonster = false
@@ -147,6 +155,7 @@ class Dungeon(private val bounds: Rectangle, private val minRoomSize: Int, priva
       val roomDifficulty = Util.map(room.cells.keys.first().x, lowestX, highestX, 0f, highestMonsterLevel.toFloat()) //(it.cell.transform.position.y - lowestY) / (highestMonsterLevel-1)) + 1
 
       room.cells.forEach{ cell_k, cell_v ->
+        if(Vector2.dst(cell_k.x, cell_k.y, playerSpawnPosition.x, playerSpawnPosition.y) < MIN_SPAWN_DISTANCE) return@forEach
         val rand = Util.randomInt(random, 0, totalSpawnRate)
         var canSpawnMonster = false
         for(pair in Settings.spawnTableRooms){

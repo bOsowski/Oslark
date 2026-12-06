@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener
 import com.bosowski.oslark.World
 import com.bosowski.oslark.components.CreatureComponent
 import com.bosowski.oslark.gameObjects.GameObject
+import com.bosowski.oslark.debug.DebugConsole
 import com.bosowski.oslark.managers.GameRenderer
 import java.util.*
 
@@ -47,13 +48,14 @@ class GameScreen(game: Game, player: GameObject, seed: Long) : AbstractGameScree
             game.screen = CharacterSelectionScreen(game)
         }
 
+
         if((World.instance!!.player.getComponent("CreatureComponent") as CreatureComponent).currentHealth <= 0f || World.instance!!.dungeon?.killedMonsters == World.instance!!.dungeon?.spawnedMonsters?.size){
             World.instance!!.rayHandler.setAmbientLight(1f)
             Gdx.input.inputProcessor = stage
             stage.act(deltaTime)
             stage.draw()
         }
-
+        handleDebugInput(deltaTime)
     }
 
     override fun show() {

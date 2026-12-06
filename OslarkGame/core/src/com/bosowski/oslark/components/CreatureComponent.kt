@@ -152,8 +152,8 @@ class CreatureComponent : AbstractComponent {
       canAttack = true
 
       //regenerate resources
-      currentHealth += healthRegenPerAction
-      currentEnergy += energyRegenPerAction
+      currentHealth = (currentHealth + healthRegenPerAction).coerceAtMost(maxHealth)
+      currentEnergy = (currentEnergy + energyRegenPerAction).coerceAtMost(maxEnergy)
 
       timer = 0f
     }

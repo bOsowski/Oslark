@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
 import com.bosowski.oslark.World
+import com.bosowski.oslark.debug.DebugConsole
 import com.bosowski.oslark.enums.Direction
 import com.bosowski.oslark.enums.State
 import com.bosowski.oslark.generation.Dungeon
@@ -25,18 +26,27 @@ class InputComponent(private val speed: Float, var creatureComponent: CreatureCo
 
     if (creatureComponent.currentHealth <= 0) return
 
-    if(Gdx.input.isKeyJustPressed(Input.Keys.SPACE)){
+    if(Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || DebugConsole.consumeAttack()){
       creatureComponent.attack?.perform(deltaTime)
     }
 
-    val facingDirection = Vector2.Zero
-    if(Gdx.input.isKeyPressed(Input.Keys.UP)) facingDirection.y += 1
-    if(Gdx.input.isKeyPressed(Input.Keys.DOWN)) facingDirection.y -= 1
-    if(Gdx.input.isKeyPressed(Input.Keys.RIGHT)) facingDirection.x += 1
-    if(Gdx.input.isKeyPressed(Input.Keys.LEFT)) facingDirection.x -= 1
-    if(facingDirection.len2() > 0f) creatureComponent.facing = facingDirection.nor()
+    val virtualMovement = DebugConsole.moveDirection
+    if(virtualMovement.len2() > 0f){
+      creatureComponent.facing = virtualMovement.cpy().nor()
+    } else {
+      val facingDirection = Vector2.Zero
+      if(Gdx.input.isKeyPressed(Input.Keys.UP)) facingDirection.y += 1
+      if(Gdx.input.isKeyPressed(Input.Keys.DOWN)) facingDirection.y -= 1
+      if(Gdx.input.isKeyPressed(Input.Keys.RIGHT)) facingDirection.x += 1
+      if(Gdx.input.isKeyPressed(Input.Keys.LEFT)) facingDirection.x -= 1
+      if(facingDirection.len2() > 0f) creatureComponent.facing = facingDirection.nor()
+    }
 
     owner!!.transform.body?.linearVelocity = Vector2()
+    if(virtualMovement.len2() > 0f){
+      collider.move(virtualMovement, speed)
+      return
+    }
     //move owner!! UP
     if(Gdx.input.isKeyPressed(Input.Keys.UP)) collider.move(Direction.UP.value, speed)
     //move owner!! DOWN
@@ -56,6 +66,7 @@ class InputComponent(private val speed: Float, var creatureComponent: CreatureCo
     if(owner!!.transform.body?.linearVelocity!!.x != 0f && owner!!.transform.body?.linearVelocity!!.y != 0f){
       owner!!.transform.body?.linearVelocity = Vector2(owner!!.transform.body?.linearVelocity!!.x/1.5f, owner!!.transform.body?.linearVelocity!!.y/1.5f)
     }
+
 
     //other inputs --- >
     if(Gdx.input.isKeyPressed(Input.Keys.ENTER)){
