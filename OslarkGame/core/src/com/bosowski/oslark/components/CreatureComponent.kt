@@ -268,7 +268,11 @@ class CreatureComponent : AbstractComponent {
 
   private fun shiftBody(offset: Vector2){
     val body = owner!!.transform.body ?: return
-    body.setTransform(Vector2(body.position).add(offset), body.angle)
+    val target = Vector2(body.position).add(offset)
+    //setTransform is an unchecked teleport: without this, knockback and lunges tunnel through
+    //wall edges and shove the owner into the void outside the dungeon.
+    if(!(World.instance?.dungeon?.isWalkable(target.x, target.y) ?: true)) return
+    body.setTransform(target, body.angle)
   }
 
   fun updateHUDComponent(){

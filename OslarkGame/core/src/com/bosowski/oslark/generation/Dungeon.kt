@@ -2,6 +2,7 @@ package com.bosowski.oslark.generation
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.bosowski.oslark.World
@@ -196,6 +197,13 @@ class Dungeon(private val bounds: Rectangle, private val minRoomSize: Int, priva
     maze!!.cells.forEach{
       (it.value.cell.getComponent(TextureComponent::class.java.simpleName) as TextureComponent?)?.color = Color.FIREBRICK
     }
+  }
+
+  fun isWalkable(x: Float, y: Float): Boolean {
+    //A cell (cx, cy) covers x in [cx - 0.3, cx + 0.5) and y in [cy, cy + 1); the left wall sits
+    //0.3 into the cell, and walls only exist where no neighbouring cell does, so a position whose
+    //cell is missing from the map is always wall or void.
+    return dungeonCells.containsKey(Vector2(MathUtils.floor(x + 0.3f).toFloat(), MathUtils.floor(y).toFloat()))
   }
 
   private fun colourRooms(){

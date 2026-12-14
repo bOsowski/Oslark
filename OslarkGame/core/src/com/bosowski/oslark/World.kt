@@ -27,6 +27,7 @@ class World
   lateinit var random:Random
   var dungeon: Dungeon? = null
   lateinit var player: GameObject
+  val hasPlayer: Boolean get() = ::player.isInitialized
   var playerName: String? = null
 
   val rays: HashMap<GameObject, Pair<Vector2?, Vector2?>> = HashMap()

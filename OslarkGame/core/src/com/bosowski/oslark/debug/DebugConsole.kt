@@ -125,6 +125,7 @@ object DebugConsole {
 
   private fun info(): String {
     val world = World.instance ?: return "no world"
+    if(!world.hasPlayer) return "no player yet"
     val player = world.player
     val creature = player.getComponent("CreatureComponent") as? CreatureComponent ?: return "no creature component"
     val sb = StringBuilder()
