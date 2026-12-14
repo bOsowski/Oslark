@@ -1,3 +1,4 @@
 .DS_Store
 # dev harness output
 /OslarkGame/game_state.png
+__pycache__/
