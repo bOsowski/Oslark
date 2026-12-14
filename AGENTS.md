@@ -28,6 +28,31 @@ From `OslarkGame/`:
 ./gradlew core:test     # run tests
 ```
 
+### Dev harness: `tools/oslark_dev.py`
+
+One-command playtesting and state capture, for use instead of manual launching when
+verifying game changes. It starts a mock backend (the real Grails server is optional and
+often unbuildable), launches the game, waits until the in-game debug console answers, and
+drives the game headlessly. Run all commands from `OslarkGame/`:
+
+```
+python tools/oslark_dev.py start          # mock backend + game, waits until ready (~1-3 min cold)
+python tools/oslark_dev.py play Elara     # pick a character and enter the world (default: SirLoin)
+python tools/oslark_dev.py status         # player/monster info + fresh screenshot -> game_state.png
+python tools/oslark_dev.py send "move right 2"   # any debug-console command; prints the reply
+python tools/oslark_dev.py shot [path]    # screenshot only
+python tools/oslark_dev.py test           # ./gradlew core:test
+python tools/oslark_dev.py stop           # kill the game and the mock backend
+```
+
+Debug-console commands (written via `send`, results in the reply): `info`,
+`move up|down|left|right [seconds]`, `stop`, `attack`, `select <name>`, `enter`, `screenshot`.
+Mock characters: SirLoin (Knight), Elara (Elf), Morwun (Wizard). Character names must not
+contain spaces (the client does not URL-encode them).
+
+Recommended loop for game changes: `start` → `play` → drive with `send`/`status` → check
+`game_state.png` and the `info` output → `test` → commit.
+
 ## OslarkServer (backend)
 
 - Grails 3.2.0 / Groovy, Gradle wrapper 3.0, H2 database at dev time (MySQL connector also on the classpath), Spring Security for auth.
